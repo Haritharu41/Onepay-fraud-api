@@ -11,7 +11,7 @@ import (
 
 // Repository is what the service needs from the data layer.
 type Repository interface {
-	List(ctx context.Context, f model.ListFilter) ([]model.Rule, error)
+	List(ctx context.Context, f model.ListFilter) ([]model.Rule, int64, error)
 	GetByID(ctx context.Context, id int64) (*model.Rule, error)
 	Create(ctx context.Context, in model.RuleInput) (*model.Rule, error)
 	Update(ctx context.Context, id int64, in model.RuleInput) (*model.Rule, error)
@@ -21,9 +21,23 @@ type RuleService struct{ repo Repository }
 
 func NewRuleService(repo Repository) *RuleService { return &RuleService{repo: repo} }
 
-func (s *RuleService) List(ctx context.Context, f model.ListFilter) ([]model.Rule, error) {
+const (
+	DefaultPageSize = 20
+	MaxPageSize     = 100 // stops a client asking for size=1000000
+)
+
+func (s *RuleService) List(ctx context.Context, f model.ListFilter) ([]model.Rule, int64, error) {
+	if f.Page < 1 {
+		f.Page = 1
+	}
+	if f.Size < 1 {
+		f.Size = DefaultPageSize
+	}
+	if f.Size > MaxPageSize {
+		f.Size = MaxPageSize
+	}
 	if errs := validation.ValidateFilter(f); len(errs) > 0 {
-		return nil, apperror.InvalidInput(strings.Join(errs, "; "))
+		return nil, 0, apperror.InvalidInput(strings.Join(errs, "; "))
 	}
 	return s.repo.List(ctx, f)
 }

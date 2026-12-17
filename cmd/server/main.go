@@ -12,11 +12,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"tb_fraud_rules/internal/app"
 	"tb_fraud_rules/internal/config"
-	"tb_fraud_rules/internal/handler"
-	"tb_fraud_rules/internal/repository"
-	"tb_fraud_rules/internal/router"
-	"tb_fraud_rules/internal/service"
 )
 
 func main() {
@@ -53,13 +50,7 @@ func main() {
 	cancel()
 	log.Printf("connected to PostgreSQL at %s:%s/%s", cfg.DBHost, cfg.DBPort, cfg.DBName)
 
-	// wiring: repository -> service -> handler
-	repo := repository.NewRuleRepository(pool)
-	svc := service.NewRuleService(repo)
-	h := handler.NewRuleHandler(svc)
-
-	//Route calling
-	r := router.New(h)
+	r := app.New(pool)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.ServerPort,

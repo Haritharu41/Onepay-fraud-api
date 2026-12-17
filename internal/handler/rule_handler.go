@@ -48,15 +48,45 @@ type RuleHandler struct{ svc *service.RuleService }
 func NewRuleHandler(svc *service.RuleService) *RuleHandler { return &RuleHandler{svc: svc} }
 
 func (h *RuleHandler) List(c *gin.Context) {
-	rules, err := h.svc.List(c.Request.Context(), model.ListFilter{
+	page, err1 := optionalInt(c.Query("page"))
+	size, err2 := optionalInt(c.Query("size"))
+	if err1 != nil || err2 != nil {
+		writeError(c, apperror.InvalidInput("page and size must be integers"))
+		return
+	}
+	rules, total, err := h.svc.List(c.Request.Context(), model.ListFilter{
 		Status:   c.Query("status"),
 		RuleType: c.Query("rule_type"),
+		Page:     page,
+		Size:     size,
 	})
 	if err != nil {
 		writeError(c, err)
 		return
 	}
-	writeOK(c, http.StatusOK, rules)
+	// The service applies defaults and caps; repeat them so the response shows the real values.
+	if page < 1 {
+		page = 1
+	}
+	if size < 1 {
+		size = service.DefaultPageSize
+	}
+	if size > service.MaxPageSize {
+		size = service.MaxPageSize
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"code":       "00",
+		"message":    "Success",
+		"data":       rules,
+		"pagination": gin.H{"page": page, "size": size, "total": total},
+	})
+}
+
+func optionalInt(s string) (int, error) {
+	if s == "" {
+		return 0, nil
+	}
+	return strconv.Atoi(s)
 }
 
 func (h *RuleHandler) Get(c *gin.Context) {
