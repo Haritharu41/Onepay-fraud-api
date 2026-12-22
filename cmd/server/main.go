@@ -22,7 +22,7 @@ func main() {
 		log.Fatalf("configuration error: %v", err)
 	}
 
-	// ---- connection pool ----
+	// connection pool
 	poolCfg, err := pgxpool.ParseConfig(cfg.DSN())
 	if err != nil {
 		log.Fatalf("invalid database settings: %v", err)
@@ -41,7 +41,7 @@ func main() {
 	}
 	defer pool.Close()
 
-	// ---- fail fast if the DB is unreachable (the password is never printed) ----
+	// fail fast if the DB is unreachable (the password is never printed)
 	if err := pool.Ping(ctx); err != nil {
 		cancel()
 		log.Fatalf("cannot connect to PostgreSQL at %s:%s (db=%s, user=%s): %v",
@@ -67,7 +67,7 @@ func main() {
 		}
 	}()
 
-	// graceful shutdown on Ctrl+C or docker stop
+	// graceful shutdown
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
 	<-stop
