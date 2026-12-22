@@ -37,14 +37,14 @@ func ValidateRule(in model.RuleInput, isCreate bool) []string {
 	if isCreate {
 		if strings.TrimSpace(in.RuleCode) == "" {
 			add("rule_code is required")
-		} else if len(in.RuleCode) > 5 {
-			add("rule_code must be at most 5 characters")
+		} else if len(in.RuleCode) > 15 {
+			add("rule_code must be at most 15 characters")
 		}
 	}
 	if strings.TrimSpace(in.RuleName) == "" {
 		add("rule_name is required")
-	} else if len(in.RuleName) > 10 {
-		add("rule_name must be at most 10 characters")
+	} else if len(in.RuleName) > 100 {
+		add("rule_name must be at most 100 characters")
 	}
 
 	if in.RuleType == "" {

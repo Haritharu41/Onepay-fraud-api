@@ -141,11 +141,6 @@ curl -i -X POST localhost:8080/api/fraud-rules -H "Content-Type: application/jso
  
 # B2: run B1 again -> duplicate rule_code
  
-# B3: VELOCITY without time_window_min
-curl -i -X POST localhost:8080/api/fraud-rules -H "Content-Type: application/json" -d '{
-  "rule_code": "BAD_01", "rule_name": "x", "rule_type": "VELOCITY",
-  "threshold_value": 5, "action": "REVIEW", "created_by": "hari"
-}'
 ```
  
 ### C. Update (PUT)
