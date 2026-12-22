@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16
+    container_name: fdm-pg
+    environment:
+      POSTGRES_USER: fdm
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-fdm123}
+      POSTGRES_DB: fdm
+    ports:
+      - "5432:5432"
+    volumes:
+      # .sql files in this folder run once, when the database is first created
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fdm -d fdm"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    container_name: fraud-rules-api
+    depends_on:
+      db:
+        condition: service_healthy   # wait until Postgres accepts connections
+    environment:
+      SERVER_PORT: "8080"
+      DB_HOST: db                    # the service name, not localhost
+      DB_PORT: "5432"
+      DB_USER: fdm
+      DB_PASSWORD: ${DB_PASSWORD:-fdm123}
+      DB_NAME: fdm
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
