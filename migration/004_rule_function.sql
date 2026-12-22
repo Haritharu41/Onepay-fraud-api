@@ -1,8 +1,8 @@
 -- Block a payment transaction if the USERID has more than n successful payments within x minutes.
 CREATE OR REPLACE FUNCTION is_userid_count(
     p_customer_id      VARCHAR,
-    p_merchant_id      VARCHAR,   -- not used by this rule; kept so all rule
-    p_amount           NUMERIC,   -- functions share the same signature
+    p_merchant_id      VARCHAR,   
+    p_amount           NUMERIC,  
     p_mid              VARCHAR,
     p_bank_merchant_id VARCHAR,
     params             VARCHAR
@@ -95,7 +95,7 @@ CREATE OR REPLACE FUNCTION is_userid_distinct_card(
     p_amount           NUMERIC,
     p_mid              VARCHAR,
     p_bank_merchant_id VARCHAR,
-    p_card_no_hash     VARCHAR,   -- card of the payment being checked
+    p_card_no_hash     VARCHAR,   
     params             VARCHAR
 ) RETURNS INTEGER
 LANGUAGE plpgsql STABLE AS $$
@@ -112,9 +112,6 @@ BEGIN
         RETURN 0;
     END IF;
 
-    -- UNION (not UNION ALL) removes duplicates: the current card is added to the set
-    -- of past cards only if it is new. Then we count the set.
-    -- We use s_card_no_hash, not s_card_no, so no raw card number is read.
     SELECT COUNT(*)
       INTO v_distinct
       FROM (SELECT t.s_card_no_hash AS card
