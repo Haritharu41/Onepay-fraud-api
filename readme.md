@@ -103,18 +103,18 @@ Request flow: `router -> handler -> service -> repository -> PostgreSQL`
  
 Ten commands cover every endpoint and every error case. Start the server first (`docker compose up --build` or `go run ./cmd/server`). `-i` shows the HTTP status line. In the PUT commands, use the `rule_id` from your own POST response.
  
-| Category | Command | Expected status | Expected code |
+| Category | Command | Expected status 
 |---|---|---|---|
-| Read | A1. List all rules | 200 | `00` |
-| Read | A2. List with filters | 200 | `00` |
-| Read | A3. Get one rule | 200 | `00` |
-| Read | A4. Get a missing rule | 404 | `02` |
-| Create | B1. Create a rule | 201 | `00` |
-| Create | B2. Create the same `rule_code` again | 409 | `03` |
-| Create | B3. Create with invalid data | 400 | `01` |
-| Update | C1. Update fields and status | 200 | `00` |
-| Update | C2. Change `rule_code` | 400 | `01` |
-| Update | C3. Update a missing rule | 404 | `02` |
+| Read | A1. List all rules | 200 
+| Read | A2. List with filters | 200 
+| Read | A3. Get one rule | 200 
+| Read | A4. Get a missing rule | 404 
+| Create | B1. Create a rule | 201 
+| Create | B2. Create the same `rule_code` again | 409 
+| Create | B3. Create with invalid data | 400 
+| Update | C1. Update fields and status | 200 
+| Update | C2. Change `rule_code` | 400 
+| Update | C3. Update a missing rule | 404 
  
 ### A. Read (GET)
  
